@@ -114,10 +114,29 @@ app.get('/api/dashboard', authenticateToken, async (req, res) => {
         const [logs] = await promisePool.query('SELECT * FROM daily_logs WHERE user_id = ? AND log_date = ?', [req.user.id, today]);
 
         res.json({
-            userName: users[0]?.name || 'User', // <-- Now returning the user's name dynamically
+            userName: users[0]?.name || 'User',
             goals: goals[0],
             todayLog: logs[0] || { calories_burned: 0, water_consumed_ml: 0 }
         });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// 3. Update Water Intake
+app.post('/api/water', authenticateToken, async (req, res) => {
+    try {
+        const { water_consumed_ml } = req.body;
+        const today = new Date().toISOString().split('T')[0];
+
+        // Insert a new log if one doesn't exist for today, otherwise update it
+        await promisePool.query(`
+            INSERT INTO daily_logs (user_id, log_date, water_consumed_ml) 
+            VALUES (?, ?, ?) 
+            ON DUPLICATE KEY UPDATE water_consumed_ml = ?
+        `, [req.user.id, today, water_consumed_ml, water_consumed_ml]);
+
+        res.json({ message: 'Water updated successfully' });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }

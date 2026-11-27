@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
 import 'register_screen.dart';
-import 'dashboard_screen.dart';
+import 'main_navigation_screen.dart'; 
 import '../widgets/custom_text_field.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -24,7 +24,8 @@ class _LoginScreenState extends State<LoginScreen> {
       if (mounted) {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => const DashboardScreen()),
+          // <-- Changed to MainNavigationScreen
+          MaterialPageRoute(builder: (_) => const MainNavigationScreen()), 
         );
       }
     } catch (e) {

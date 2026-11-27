@@ -63,4 +63,14 @@ class ApiService {
       throw Exception(e.response?.data['error'] ?? 'Failed to load dashboard');
     }
   }
-}
+
+  // --- WATER TRACKER ---
+  
+  Future<void> updateWater(int amountMl) async {
+    try {
+      await _dio.post('/water', data: {'water_consumed_ml': amountMl});
+    } on DioException catch (e) {
+      throw Exception(e.response?.data['error'] ?? 'Failed to update water');
+    }
+  }
+} 
